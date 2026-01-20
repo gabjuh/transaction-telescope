@@ -1,0 +1,133 @@
+@page {
+  @bottom-center {
+    content: element(footer);
+  }
+}
+
+@media print {
+  body {
+    background-color: #fff !important;
+    color: #000 !important;
+    margin: 0;
+    padding: 0;
+    counter-reset: page 1; /* Start page counter from 1 */
+  }
+
+  .App {
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+  }
+
+  /* Hide elements not relevant for print */
+  .controls-section,
+  .file-selector,
+  .toolbar,
+  .print-button,
+  .error-message,
+  .loading-message,
+  .app-logo,
+  .app-header h1 {
+    display: none !important;
+  }
+
+  .print-only-section {
+    display: block !important;
+    margin-bottom: 20px;
+  }
+
+  .print-only-section input,
+  .print-only-section textarea {
+    display: none; /* Hide the form elements themselves */
+  }
+
+  /* Create pseudo-elements to display the content of the title and notes */
+  .print-only-section::before {
+    content: attr(data-print-title);
+    display: block;
+    font-size: 1.5em;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .print-only-section::after {
+    content: attr(data-print-notes);
+    display: block;
+    white-space: pre-wrap; /* Respect newlines in the textarea */
+    border: 1px solid #ccc;
+    padding: 10px;
+    margin-top: 10px;
+  }
+
+  .app-header {
+    text-align: center;
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+  }
+
+  .data-table-container {
+    overflow-x: visible !important; /* Ensure table is fully visible */
+  }
+
+  .data-table {
+    width: 100% !important;
+    border-collapse: collapse;
+    margin-top: 0;
+    font-size: 0.8em; /* Smaller font for print */
+  }
+
+  .data-table th,
+  .data-table td {
+    border: 1px solid #ccc !important;
+    padding: 5px !important;
+    color: #000 !important;
+    background-color: #fff !important;
+  }
+
+  .data-table th {
+    background-color: #e0e0e0 !important;
+  }
+
+  .data-table tr:nth-child(even) {
+    background-color: #f5f5f5 !important;
+  }
+
+  /* Force display for specific elements if needed that might be hidden by default */
+  p {
+    display: block !important;
+  }
+
+  /* Print footer styles */
+  .print-footer-tfoot {
+    display: table-footer-group !important;
+    position: running(footer); /* Use running element for footer */
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    background-color: #fff; /* Ensure it covers content */
+    border-top: 1px solid #ccc;
+    padding: 5px 0;
+    font-size: 0.8em;
+  }
+
+  .print-footer-tfoot .print-footer-content {
+    display: flex;
+    justify-content: space-between; /* Space out content */
+    align-items: center;
+    padding: 0 15px;
+    height: 20px; /* Give it a fixed height */
+  }
+
+  .print-footer-tfoot .page-number::after {
+    content: counter(page);
+    counter-increment: page;
+  }
+
+  .print-footer-tfoot .total-pages::before {
+    content: counter(pages);
+  }
+}

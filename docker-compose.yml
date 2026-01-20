@@ -1,0 +1,6 @@
+services:
+  transaction-telescope:
+    build: .
+    container_name: transaction-telescope
+    ports:
+      - "4444:4444"

@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  backend:
+    image: node:20-alpine
+    container_name: transaction-telescope-backend-dev
+    command: sh -c "npm install -g pnpm && cd /app && pnpm install && pnpm dev"
+    working_dir: /app
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - ./data:/app/data
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+
+  frontend:
+    image: node:20-alpine
+    container_name: transaction-telescope-frontend-dev
+    command: sh -c "npm install -g pnpm && cd /app && pnpm install && pnpm dev --host 0.0.0.0"
+    working_dir: /app
+    ports:
+      - "4444:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - NODE_ENV=development
+      - VITE_HMR_HOST=localhost
+      - CHOKIDAR_USEPOLLING=true
+    depends_on:
+      - backend

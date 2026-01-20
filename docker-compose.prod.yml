@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  backend:
+    image: node:20-alpine
+    container_name: transaction-telescope-backend
+    working_dir: /app
+    command: sh -c "npm install -g pnpm && pnpm install && pnpm start"
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - ./data:/app/data:ro
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3001/api/files", "||", "exit", "1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    image: node:20-alpine
+    container_name: transaction-telescope-frontend
+    working_dir: /app
+    command: sh -c "npm install -g pnpm && pnpm install && pnpm build && npx serve -s dist -l 5173"
+    ports:
+      - "4444:5173"
+    volumes:
+      - ./frontend:/app
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+
+  app:
+    build: .
+    container_name: transaction-telescope-app
+    ports:
+      - "8080:4444"
+    volumes:
+      - ./data:/app/data:ro
+    restart: unless-stopped
+    profiles:
+      - single-container
